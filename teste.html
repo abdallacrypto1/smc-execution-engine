@@ -161,6 +161,11 @@ iframe.alvo{display:none}
 
     <div class="card">
       <form id="f" action="https://docs.google.com/forms/d/e/1FAIpQLSfJZb9An-11pox2cJi6Z1oVVvYZM9aCZ06nbtLN07mIFAlHRg/formResponse" method="post" target="alvo" novalidate data-enviar="sim">
+        <div class="f" id="g-nome">
+          <label for="nome" data-pt="Seu nome e sobrenome" data-en="Your first and last name">Seu nome e sobrenome</label>
+          <input id="nome" name="entry.1997289212" type="text" autocomplete="name" autocapitalize="words" placeholder="Maria Silva" required>
+          <span class="err" role="alert" data-pt="Escreva nome e sobrenome." data-en="Enter your first and last name.">Escreva nome e sobrenome.</span>
+        </div>
         <div class="f" id="g-email">
           <label for="email" data-pt="Seu e-mail" data-en="Your email">Seu e-mail</label>
           <input id="email" name="entry.750751873" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="voce@email.com" required>
@@ -209,7 +214,7 @@ iframe.alvo{display:none}
       </ul>
       <h3 class="mini" data-pt="Como funciona" data-en="How it works">Como funciona</h3>
       <ol class="steps">
-        <li data-pt="Preencha os três campos." data-en="Fill in the three fields.">Preencha os três campos.</li>
+        <li data-pt="Preencha os quatro campos." data-en="Fill in the four fields.">Preencha os quatro campos.</li>
         <li data-pt="Em até 24 horas o acesso é liberado no seu TradingView." data-en="Within 24 hours access is granted on your TradingView.">Em até 24 horas o acesso é liberado no seu TradingView.</li>
         <li data-pt="A confirmação chega no e-mail informado." data-en="The confirmation arrives at the email you entered.">A confirmação chega no e-mail informado.</li>
       </ol>
@@ -240,7 +245,7 @@ iframe.alvo{display:none}
   bl.addEventListener('click',function(){ apply(lang==='pt'?'en':'pt',true); });
 
   var f=$('f'), caixa=$('caixa'), bt=$('enviar'), msg=$('msg'), alvo=$('alvo');
-  var email=$('email'), tv=$('tv'), origem=$('origem');
+  var nome=$('nome'), email=$('email'), tv=$('tv'), origem=$('origem');
   var enviando=false, relogio=null;
   /* parceiro: quem chega por /teste?p=nome leva a marca [parceiro:nome] no fim da origem; fica lembrado neste navegador */
   var parc='';
@@ -248,16 +253,18 @@ iframe.alvo{display:none}
   try{ if(parc) localStorage.setItem('smc_p',parc); else parc=(localStorage.getItem('smc_p')||'').replace(/[^a-z0-9_-]/g,'').slice(0,30); }catch(e){}
   function semMarca(){ origem.value=origem.value.replace(/\s*\[parceiro:[^\]]*\]\s*$/,''); }
   function marca(id,ruim){ $(id).classList.toggle('bad',ruim); return ruim; }
-  function limpa(){ email.value=email.value.trim().toLowerCase(); tv.value=tv.value.trim().replace(/^@+/,''); origem.value=origem.value.trim(); }
+  function limpa(){ nome.value=nome.value.replace(/\s+/g,' ').trim(); email.value=email.value.trim().toLowerCase(); tv.value=tv.value.trim().replace(/^@+/,''); origem.value=origem.value.trim(); }
   function confere(){
     limpa();
+    /* nome e sobrenome: pelo menos duas palavras, só letras, espaço, apóstrofo e hífen (a mesma regra do code.js) */
+    var e0=marca('g-nome',!/^[\p{L}][\p{L}'-]*( [\p{L}'-]+)+$/u.test(nome.value)||nome.value.length>80);
     var e1=marca('g-email',!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value));
     var e2=marca('g-tv',!tv.value||/[\s@]/.test(tv.value));
     var e3=marca('g-origem',origem.value.length<2);
-    if(e1) email.focus(); else if(e2) tv.focus(); else if(e3) origem.focus();
-    return !(e1||e2||e3);
+    if(e0) nome.focus(); else if(e1) email.focus(); else if(e2) tv.focus(); else if(e3) origem.focus();
+    return !(e0||e1||e2||e3);
   }
-  [email,tv,origem].forEach(function(el){ el.addEventListener('input',function(){ el.parentNode.classList.remove('bad'); msg.classList.remove('on'); }); });
+  [nome,email,tv,origem].forEach(function(el){ el.addEventListener('input',function(){ el.parentNode.classList.remove('bad'); msg.classList.remove('on'); }); });
   function sucesso(){ clearTimeout(relogio); enviando=false; caixa.classList.add('done'); $('ok').focus(); window.scrollTo(0,0); }
   function falha(){ enviando=false; bt.disabled=false; msg.classList.add('on'); semMarca(); }
 
